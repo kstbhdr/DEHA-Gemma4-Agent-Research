@@ -1,4 +1,4 @@
-# When Official Leaderboards Mislead: My Experience in the Gemma 4 Developer Agent Competition
+# How Misleading Public Scores Cost Me a Shot at $10,000 in the Gemma 4 Competition
 
 **A participant's account and a request for an evidence-based review — 10 December 2026**
 
