@@ -2,6 +2,23 @@
 
 **Supplementary research note.** This document records results disclosed after the original Paper Track submission deadline. It does not revise the original manuscript, change historical experiments, or constitute a new competition entry.
 
+## From a leaderboard-leading small-model architecture to a 31B runtime bottleneck
+
+The central finding of our original Paper Track study was **Scale-Dependent Topology Inversion**: an agent topology that works well for a smaller model does not necessarily transfer effectively to a larger model under a fixed execution budget.
+
+The post-competition results make this finding particularly relevant. Our non-LoRA Gemma-4-E4B v5-surgical architecture achieved a displayed Private score of **0.12**, approximately **39.2% above the published Small Model leading score of 0.08620**. The same E4B result also matched our successful 31B submission at the displayed Private-score precision.
+
+This is not simply a story of model size versus accuracy. It is a story of architecture, deliberation, and operational feasibility:
+
+1. **E4B — specialized sequential orchestration.** The four-stage Planner → Coder A → Coder B → QA design distributes localization, patch generation and verification across specialized roles. The local benchmark and the historical official result provide complementary evidence that this architectural family can be effective at small-model scale.
+2. **31B — transferring the small-model pipeline.** During development, the author repeatedly encountered timeouts when transferring the E4B pipeline and its more elaborate orchestration to 31B. The original manuscript (§4.1) documents a concrete mechanism in preliminary experiments: the standalone planner exceeded its instructed 12-call limit and exhausted all 58 shared tool calls in read-only exploration before a coder could make an edit. Section 4.4 also reports that 31B frequently generated 7,000–8,000 thought tokens per turn with thinking budgets of at least 12,288, whereas E4B typically used substantially shorter deliberation. Extra stages and longer deliberation therefore consumed execution headroom needed for repair and verification.
+3. **31B — simplification to fit the official runtime.** The successful Runtime-v4 submission removed the standalone planner, used one compact Fixer → QA pass and restricted each task to 3 minutes and 24 calls. It completed official evaluation, unlike the earlier timeout submissions shown below. This was a practical shift from a richer orchestration design to one that could finish within the evaluation environment.
+4. **The cost of runtime feasibility.** The author reports that this aggressive simplification sacrificed expected repair performance relative to the richer 31B designs developed locally. The larger model's potential was not fully realized within the compressed runtime. Locally, the 31B single-fixer system resolved 10/20 tasks with 15 minutes and 58 calls, while the expanded parallel system resolved 13/20 with 30 minutes and 110 calls. The compact official Runtime-v4 returned 0.12 Private. These are different configurations and test sets: the local 50–65% resolution rates cannot be directly subtracted from the official 0.12 score, and the timed-out official attempts have no measured score. Thus, a numerical private-score drop caused by simplification cannot be established from the available evidence. The observed result is a runtime–quality trade-off hypothesis, not a measured causal effect.
+
+**The engineering implication:** increasing model capacity without adapting the execution topology and budget can make an otherwise promising agent operationally infeasible. Conversely, compressing the topology to meet runtime constraints can restrict the larger model's opportunity to exploit its capabilities. Our small-model architecture's strong historical Private score and the subsequent 31B runtime failures and recovery reinforce the original research question; they do not establish a controlled cross-scale causal comparison.
+
+The transfer history above is the author's retrospective account. The individual Kaggle timeout records establish failure to complete, not the exact cause of each failure; the precise architecture of every timed-out ZIP has not been independently reconstructed.
+
 ## Official hidden-test observations
 
 The following scores and statuses are transcribed from the author's Kaggle submission history supplied on December 13, 2026. Scores are displayed values, not independently verified unrounded scores. Column order is interpreted as Private then Public, consistent with the previously documented E4B submission.
@@ -35,7 +52,7 @@ Both use parallel Fixer A / Fixer B followed by QA; the [reconstruction note](re
 
 ## Interpretation and limitations
 
-These observations provide additional evidence of competitive hidden-test performance for the author's small-model architecture family and demonstrate that a compact execution-first 31B design completed official evaluation. They are consistent with the manuscript's scale-dependent orchestration hypothesis, which was documented before private scores were disclosed.
+These observations provide additional evidence of competitive hidden-test performance for the author's small-model architecture family and demonstrate that a compact execution-first 31B design completed official evaluation. They are consistent with the manuscript's scale-dependent orchestration hypothesis, which was documented before private scores were disclosed. In particular, the observed progression from repeated 31B runtime failures to a completed compact execution-first submission motivates explicit runtime-aware orchestration rather than assuming that a small-model pipeline scales unchanged.
 
 They do not independently establish a causal advantage of the four-stage DAG over other E4B topologies, a general model-scale effect, or statistical equivalence of E4B and 31B. Model scale, topology, time/tool budgets and prompts differ. Timeout and exception statuses do not establish the cause of failure or imply zero scores. A matched-budget, repeated-run comparison and exact submission provenance remain necessary.
 
@@ -47,4 +64,4 @@ They do not independently establish a causal advantage of the four-stage DAG ove
 - [Published Small Model leaderboard](https://www.kaggle.com/code/ryanholbrook/gemma-4-developer-agent-small-model-leaderboard)
 - [Recorded local experiments and provenance](research/PROVENANCE.tsv)
 
-The historical manuscript and recorded experimental artifacts remain unchanged.
+The historical manuscript and recorded experimental artifacts remain unchanged. This dated addendum is supplementary only and is not part of the original judged submission.
