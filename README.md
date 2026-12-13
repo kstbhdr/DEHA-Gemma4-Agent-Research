@@ -2,6 +2,10 @@
 
 Research artifacts for the Gemma 4 Developer Agent Paper Track. The experiments ask how agent topology and tool allocation interact with model scale, whether synthetic-rationale LoRA transfers to repository repair, and when parallel patch generation changes the verifier's decision.
 
+## Post-competition validation (December 13, 2026)
+
+[**Read the dated supplementary note**](POST_COMPETITION_VALIDATION.md): the historical E4B v5-surgical submission and 31B Runtime-v4 both achieved a displayed Private score of 0.12. The note records the official submission statuses, the distinction between their orchestration topologies, and the limits of the available provenance. It does not revise the original Paper Track manuscript.
+
 ## Architecture and benchmark
 
 The evaluation uses 20 fixed repository-repair tasks. The recorded harness evaluates candidate patches against task tests and records whether each task resolves. The E4B DAG uses a Planner, two Coders, and a QA Judge. The 31B single-agent design removes the standalone Planner and gives an execution-first Fixer a QA loop. The parallel design runs Fixer A and Fixer B in separate workspaces, followed by a QA Judge that selects a candidate. The harness can also evaluate a recovered unsubmitted patch.
